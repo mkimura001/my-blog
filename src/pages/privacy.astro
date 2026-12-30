@@ -4,22 +4,50 @@ import { siteConfig } from '../siteConfig';
 ---
 <Layout title="プライバシーポリシー">
   <article class="static-page">
-    <h1>プライバシーポリシー</h1>
+    <h1>プライバシーポリシー・免責事項</h1>
     <p>
-      「{siteConfig.title}」（以下、当ブログ）では、お問い合わせフォームやメール等を通じてご提供いただいた個人情報を適切に取り扱います。
+      「{siteConfig.title}」（以下、当ブログ）では、お問い合わせフォームやメール等を通じてご提供いただいた個人情報を適切に取り扱うとともに、免責事項および著作権等について以下の通り定めます。
     </p>
+
     <h2>個人情報の利用目的</h2>
     <p>
       お問い合わせの際にご入力いただいたお名前やメールアドレス等の個人情報は、ご質問への回答や必要なご連絡のためにのみ利用し、これらの目的以外では利用いたしません。
     </p>
+
+    <h2>著作権・肖像権について</h2>
+    <p>
+      当ブログに掲載している文章・写真・画像等の無断転載・複製・二次利用はご遠慮ください。引用される場合は、出典元（当ブログ名および該当ページのURL）を明記してください。
+    </p>
+    <p>
+      また、当ブログ内で掲載・引用している第三者の画像や著作物等の著作権・肖像権は、各権利所有者に帰属します。権利を侵害する意図は一切ございません。記事の内容や掲載画像等に問題がある場合は、大変お手数ですが各権利所有者ご本人様より直接、
+      {siteConfig.contact.email ? (
+        <a href={`mailto:${siteConfig.contact.email}`}>メール</a>
+      ) : null}
+      {siteConfig.contact.email && siteConfig.contact.googleFormUrl ? 'または' : null}
+      {siteConfig.contact.googleFormUrl ? (
+        <a
+          href={siteConfig.contact.googleFormUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          お問い合わせフォーム
+        </a>
+      ) : null}
+      {!siteConfig.contact.email && !siteConfig.contact.googleFormUrl ? 'お問い合わせ窓口' : null}
+      にてご連絡ください。内容を確認のうえ、速やかに対応いたします。
+    </p>
+
     <h2>免責事項</h2>
     <p>
-      当ブログに掲載している文章・写真等の内容についてはできる限り正確な情報を記載するよう努めていますが、掲載内容によって生じた損害等の一切の責任を負いかねますのでご了承ください。
+      当ブログに掲載しているコンテンツや情報については、できる限り正確な内容を記すよう努めていますが、誤った情報が入り込んだり、時間の経過により情報が古くなったりしている場合もございます。
     </p>
-    <h2>著作権</h2>
     <p>
-      当ブログに掲載している文章・画像の無断転載はご遠慮ください。
+      当ブログの掲載内容によって生じた損害・トラブル等につきましては、一切の責任を負いかねますのであらかじめご了承ください。
     </p>
+    <p>
+      また、当ブログからのリンクやバナー等を経由して他のサイトへ移動された場合、移動先サイトで提供される情報やサービス等について当ブログは一切の責任を負いません。
+    </p>
+
     <p class="back"><a href="/">← 記事一覧にもどる</a></p>
   </article>
 </Layout>
@@ -37,6 +65,16 @@ import { siteConfig } from '../siteConfig';
     color: #A50021;
     font-size: 1.1rem;
   }
+  .static-page p {
+    margin: 0 0 0.9rem;
+  }
+  .static-page a {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+  .static-page a:hover {
+    border-bottom-color: #A50021;
+  }
   .back {
     margin-top: 2.5rem;
   }
@@ -44,5 +82,6 @@ import { siteConfig } from '../siteConfig';
     color: #A50021;
     font-weight: 700;
     font-size: 0.9rem;
+    border-bottom: none;
   }
 </style>
