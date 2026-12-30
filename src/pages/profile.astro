@@ -1,29 +1,220 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { siteConfig } from '../siteConfig';
+import {
+  getProfile,
+  optimizeMicroCmsUrl,
+  optimizeContentImages,
+  formatJaDate,
+} from '../lib/microcms';
+
+const profile = await getProfile();
+
+const mainPhotoUrl = profile?.photo?.url
+  ? optimizeMicroCmsUrl(profile.photo.url, 960, 82)
+  : null;
+
+const htmlContent = profile?.content
+  ? optimizeContentImages(profile.content)
+  : '';
+
+const updatedRaw = profile?.revisedAt || profile?.updatedAt;
+const updatedDate = updatedRaw ? new Date(updatedRaw) : null;
 ---
+
 <Layout title="Profile">
-  <article class="static-page">
-    <h1>Profile</h1>
-    {siteConfig.profile.detailText.map((paragraph) => <p>{paragraph}</p>)}
-    <p class="back"><a href="/">← 記事一覧にもどる</a></p>
+  <article class="profile-page">
+    <header class="profile-header">
+      <h2 class="page-title">Profile</h2>
+      {profile?.lead && <p class="page-lead">{profile.lead}</p>}
+    </header>
+
+    {profile ? (
+      <>
+        {mainPhotoUrl && (
+          <figure class="hero-photo">
+            <img
+              src={mainPhotoUrl}
+              alt="プロフィール写真"
+              loading="eager"
+              decoding="async"
+            />
+            {profile.photoCaption && (
+              <figcaption>{profile.photoCaption}</figcaption>
+            )}
+          </figure>
+        )}
+
+        <div class="profile-body" set:html={htmlContent} />
+
+        {updatedDate && (
+          <p class="updated-meta">
+            最終更新：{formatJaDate(updatedDate)}
+          </p>
+        )}
+      </>
+    ) : (
+      <p class="empty-message">プロフィールを準備中です。</p>
+    )}
+
+    <nav class="back-nav">
+      <a class="back-link" href="/">← 記事一覧へ戻る</a>
+    </nav>
   </article>
 </Layout>
 
 <style>
-  .static-page h1 {
-    margin: 0 0 1.25rem;
-    color: #A50021;
-    font-size: 1.5rem;
-    padding-bottom: 0.4rem;
+  .profile-page {
+    padding-top: 0.2rem;
+  }
+
+  .profile-header {
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.5rem;
     border-bottom: 1px solid rgba(0, 0, 0, 0.18);
   }
-  .back {
-    margin-top: 2.5rem;
+
+  .page-title {
+    margin: 0;
+    color: #A50021;
+    font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "游明朝", serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
   }
-  .back a {
+
+  .page-lead {
+    margin: 0.3rem 0 0;
+    font-size: 0.84rem;
+    opacity: 0.78;
+  }
+
+  .hero-photo {
+    margin: 0 0 2rem;
+  }
+
+  .hero-photo img {
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-photo figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    opacity: 0.75;
+  }
+
+  .profile-body {
+    font-size: 0.94rem;
+    line-height: 1.9;
+  }
+
+  .profile-body :global(h2),
+  .profile-body :global(h3) {
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.14);
     color: #A50021;
     font-weight: 700;
-    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    line-height: 1.45;
+  }
+
+  .profile-body :global(h2) {
+    font-size: 1.08rem;
+  }
+
+  .profile-body :global(h3) {
+    font-size: 0.98rem;
+  }
+
+  .profile-body :global(p) {
+    margin: 0 0 1.1rem;
+  }
+
+  .profile-body :global(ul),
+  .profile-body :global(ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.4rem;
+  }
+
+  .profile-body :global(li) {
+    margin-bottom: 0.35rem;
+  }
+
+  .profile-body :global(a) {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+
+  .profile-body :global(a:hover) {
+    border-bottom-color: #A50021;
+  }
+
+  .profile-body :global(figure) {
+    margin: 1.6rem 0;
+  }
+
+  .profile-body :global(img) {
+    width: 100%;
+    height: auto;
+    margin: 1.4rem 0;
+  }
+
+  .profile-body :global(figure img) {
+    margin: 0;
+  }
+
+  .profile-body :global(figcaption) {
+    margin-top: 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    opacity: 0.75;
+  }
+
+  .profile-body :global(blockquote) {
+    margin: 1.4rem 0;
+    padding: 0.65rem 1rem;
+    border-left: 3px solid #A50021;
+    background: rgba(255, 255, 255, 0.22);
+    font-size: 0.88rem;
+  }
+
+  .updated-meta {
+    margin: 2rem 0 0;
+    font-size: 0.78rem;
+    opacity: 0.72;
+    text-align: right;
+  }
+
+  .empty-message {
+    font-size: 0.92rem;
+    opacity: 0.78;
+  }
+
+  .back-nav {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .back-link {
+    font-size: 0.86rem;
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+
+  .back-link:hover {
+    border-bottom-color: #A50021;
+  }
+
+  @media (max-width: 600px) {
+    .page-title {
+      font-size: 1.28rem;
+    }
+    .profile-body {
+      font-size: 0.9rem;
+    }
   }
 </style>
