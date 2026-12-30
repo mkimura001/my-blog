@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import Pagination from '../components/Pagination.astro';
+import { getAllBlogs, type MicroCmsBlog } from '../lib/microcms';
+import { siteConfig } from '../siteConfig';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllBlogs();
+  const pageSize = siteConfig.postsPerPage;
+  const lastPage = Math.max(1, Math.ceil(allPosts.length / pageSize));
+
+  return Array.from({ length: lastPage }, (_, index) => {
+    const pageNum = index + 1;
+    const start = index * pageSize;
+    return {
+      params: { page: pageNum === 1 ? undefined : String(pageNum) },
+      props: {
+        posts: allPosts.slice(start, start + pageSize),
+        currentPage: pageNum,
+        lastPage,
+      },
+    };
+  });
+}
+
+interface Props {
+  posts: MicroCmsBlog[];
+  currentPage: number;
+  lastPage: number;
+}
+
+const { posts, currentPage, lastPage } = Astro.props;
+---
+<Layout title={currentPage > 1 ? `ページ ${currentPage}` : undefined} activeCategory="all">
+  {posts.length === 0 ? (
+    <p>記事はまだありません。</p>
+  ) : (
+    <div class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  )}
+  <Pagination currentPage={currentPage} lastPage={lastPage} basePath="" />
+</Layout>
