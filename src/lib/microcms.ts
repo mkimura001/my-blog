@@ -175,3 +175,53 @@ export function getCategorySummaries(posts: MicroCmsBlog[]) {
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
 }
+
+export type MicroCmsProfile = {
+  createdAt?: string;
+  updatedAt?: string;
+  publishedAt?: string;
+  revisedAt?: string;
+  lead?: string;
+  photo?: MicroCmsImage;
+  photoCaption?: string;
+  content: string;
+};
+
+let profileCache: Promise<MicroCmsProfile | null> | null = null;
+
+export function getProfile(): Promise<MicroCmsProfile | null> {
+  if (profileCache) return profileCache;
+
+  profileCache = (async () => {
+    const rawDomain = getEnv('MICROCMS_SERVICE_DOMAIN');
+    const apiKey = getEnv('MICROCMS_API_KEY');
+
+    if (!rawDomain || !apiKey) {
+      return null;
+    }
+
+    const serviceDomain = rawDomain
+      .trim()
+      .replace(/^https?:\/\//, '')
+      .replace(/\.microcms\.io.*$/, '');
+
+    try {
+      const res = await fetch(`https://${serviceDomain}.microcms.io/api/v1/profile`, {
+        headers: { 'X-MICROCMS-API-KEY': apiKey.trim() },
+      });
+
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        console.warn(`microCMS profile API エラー (${res.status}): ${body}`);
+        return null;
+      }
+
+      return (await res.json()) as MicroCmsProfile;
+    } catch (error) {
+      console.warn('microCMS profile の取得に失敗しました:', error);
+      return null;
+    }
+  })();
+
+  return profileCache;
+}
