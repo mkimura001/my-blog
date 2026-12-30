@@ -1,0 +1,77 @@
+---
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  basePath: string;
+}
+
+const { currentPage, lastPage, basePath } = Astro.props;
+
+function pageHref(num: number): string {
+  if (num === 1) return basePath || '/';
+  return `${basePath}/${num}`;
+}
+
+const pages = Array.from({ length: lastPage }, (_, i) => i + 1);
+---
+{lastPage > 1 && (
+  <nav class="pagination" aria-label="ページ送り">
+    {currentPage > 1 && (
+      <a class="page-btn" href={pageHref(currentPage - 1)} aria-label="前のページ">
+        &lt;
+      </a>
+    )}
+    {pages.map((num, idx) => (
+      <>
+        {idx > 0 && <span class="sep" aria-hidden="true">&gt;</span>}
+        {num === currentPage ? (
+          <span class="page-num current" aria-current="page">{num}</span>
+        ) : (
+          <a class="page-num" href={pageHref(num)}>{num}</a>
+        )}
+      </>
+    ))}
+    {currentPage < lastPage && (
+      <a class="page-btn" href={pageHref(currentPage + 1)} aria-label="次のページ">
+        &gt;
+      </a>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+  .page-num,
+  .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border: 1px solid rgba(165, 0, 33, 0.45);
+    color: #A50021;
+  }
+  .page-num:hover,
+  .page-btn:hover {
+    background: rgba(165, 0, 33, 0.1);
+  }
+  .page-num.current {
+    background: #A50021;
+    border-color: #A50021;
+    color: #FFDE9B;
+    font-weight: 700;
+  }
+  .sep {
+    font-size: 0.8rem;
+    opacity: 0.45;
+  }
+</style>
