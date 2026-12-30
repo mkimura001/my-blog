@@ -55,7 +55,7 @@ const isAllActive = activeCategory === 'all';
         <slot />
       </main>
 
-      {/* PC用：固定サイドバー */}
+      {/* PC用：サイドバー */}
       <aside class="pc-sidebar">
         <section class="side-block">
           <h2 class="side-heading">Category</h2>
@@ -238,10 +238,6 @@ const isAllActive = activeCategory === 'all';
   }
 
   .pc-sidebar {
-    position: sticky;
-    top: 4.9rem;
-    max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
     padding-left: 1.25rem;
     border-left: 1px solid rgba(0, 0, 0, 0.16);
     font-size: 0.88rem;
