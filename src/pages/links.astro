@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { siteConfig } from '../siteConfig';
+---
+<Layout title="Link">
+  <article class="static-page">
+    <h1>Link</h1>
+    <p>{siteConfig.links.summary}</p>
+    <ul>
+      {siteConfig.links.items.map((item) => (
+        <li>
+          <a
+            href={item.url}
+            target={item.url.startsWith('http') ? '_blank' : undefined}
+            rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="back"><a href="/">← 記事一覧にもどる</a></p>
+  </article>
+</Layout>
+
+<style>
+  .static-page h1 {
+    margin: 0 0 1.25rem;
+    color: #A50021;
+    font-size: 1.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  }
+  .static-page a {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+  .back {
+    margin-top: 2.5rem;
+  }
+  .back a {
+    border-bottom: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+</style>
