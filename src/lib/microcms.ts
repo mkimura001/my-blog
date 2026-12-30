@@ -19,6 +19,7 @@ export type MicroCmsBlog = {
   content: string;
   eyecatch?: MicroCmsImage;
   category?: MicroCmsCategory | null;
+  date?: string;
 };
 
 type MicroCmsListResponse<T> = {
@@ -82,6 +83,8 @@ export function getAllBlogs(): Promise<MicroCmsBlog[]> {
       offset += limit;
     }
 
+    all.sort((a, b) => getDisplayDate(b).getTime() - getDisplayDate(a).getTime());
+
     return all;
   })();
 
@@ -89,7 +92,7 @@ export function getAllBlogs(): Promise<MicroCmsBlog[]> {
 }
 
 export function getDisplayDate(post: MicroCmsBlog): Date {
-  return new Date(post.publishedAt ?? post.createdAt);
+  return new Date(post.date || post.publishedAt || post.createdAt);
 }
 
 export function formatJaDate(date: Date): string {
