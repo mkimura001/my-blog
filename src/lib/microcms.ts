@@ -181,6 +181,7 @@ export type MicroCmsProfile = {
   updatedAt?: string;
   publishedAt?: string;
   revisedAt?: string;
+  summary?: string;
   lead?: string;
   photo?: MicroCmsImage;
   photoCaption?: string;
