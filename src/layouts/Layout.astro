@@ -1,0 +1,419 @@
+---
+import { getAllBlogs, getCategorySummaries } from '../lib/microcms';
+import { siteConfig } from '../siteConfig';
+
+interface Props {
+  title?: string;
+  activeCategory?: string | null;
+}
+
+const { title, activeCategory = null } = Astro.props;
+const pageTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.title;
+
+const allPosts = await getAllBlogs();
+const categories = getCategorySummaries(allPosts);
+const isAllActive = activeCategory === 'all';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:site_name" content={siteConfig.title} />
+    <meta name="apple-mobile-web-app-title" content={siteConfig.title} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <h1 class="brand">
+          <a class="site-title" href="/">{siteConfig.title}</a>
+        </h1>
+      </div>
+
+      {/* スマホ用：固定カテゴリーバー（横スクロール） */}
+      <nav class="mobile-cat-nav" aria-label="カテゴリー">
+        <div class="mobile-cat-scroll">
+          <a href="/" class:list={['cat-pill', { active: isAllActive }]}>
+            すべて({allPosts.length})
+          </a>
+          {categories.map((cat) => (
+            <a
+              href={`/category/${encodeURIComponent(cat.id)}`}
+              class:list={['cat-pill', { active: activeCategory === cat.id }]}
+            >
+              {cat.name}({cat.count})
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <div class="page-wrap">
+      <main class="main-col">
+        <slot />
+      </main>
+
+      {/* PC用：固定サイドバー */}
+      <aside class="pc-sidebar">
+        <section class="side-block">
+          <h2 class="side-heading">Category</h2>
+          <ul class="cat-list">
+            <li>
+              <a href="/" class:list={[{ active: isAllActive }]}>
+                すべて <span class="count">({allPosts.length})</span>
+              </a>
+            </li>
+            {categories.map((cat) => (
+              <li>
+                <a
+                  href={`/category/${encodeURIComponent(cat.id)}`}
+                  class:list={[{ active: activeCategory === cat.id }]}
+                >
+                  {cat.name} <span class="count">({cat.count})</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="side-block profile-box">
+          <h2 class="side-heading">Profile</h2>
+          <p class="side-text">{siteConfig.profile.summary}</p>
+          <div class="more-row">
+            <a class="more-link" href="/profile">詳細</a>
+          </div>
+        </section>
+
+        <section class="side-block">
+          <h2 class="side-heading">Link</h2>
+          <ul class="bullet-list">
+            {siteConfig.links.items.map((item) => (
+              <li>
+                <a
+                  href={item.url}
+                  target={item.url.startsWith('http') ? '_blank' : undefined}
+                  rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="more-row">
+            <a class="more-link" href="/links">詳細</a>
+          </div>
+        </section>
+
+        <section class="side-block">
+          <h2 class="side-heading">Contact</h2>
+          <ul class="bullet-list">
+            <li>
+              {siteConfig.contact.googleFormUrl ? (
+                <a
+                  href={siteConfig.contact.googleFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Googleフォーム
+                </a>
+              ) : (
+                <span class="muted">Googleフォーム（準備中）</span>
+              )}
+            </li>
+            {siteConfig.contact.email && (
+              <li>
+                <a href={`mailto:${siteConfig.contact.email}`}>
+                  {siteConfig.contact.email}
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <div class="side-policy">
+          <a href="/privacy">プライバシーポリシー</a>
+        </div>
+      </aside>
+
+      {/* スマホ用：記事一覧の下に表示されるエリア */}
+      <footer class="mobile-footer">
+        <section class="mobile-box">
+          <h2 class="side-heading">Profile</h2>
+          <p class="side-text">{siteConfig.profile.summary}</p>
+          <div class="more-row">
+            <a class="more-link" href="/profile">詳細</a>
+          </div>
+        </section>
+
+        <section class="mobile-box">
+          <h2 class="side-heading">Link</h2>
+          <p class="side-text">{siteConfig.links.summary}</p>
+          <ul class="bullet-list">
+            {siteConfig.links.items.map((item) => (
+              <li>
+                <a
+                  href={item.url}
+                  target={item.url.startsWith('http') ? '_blank' : undefined}
+                  rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="more-row">
+            <a class="more-link" href="/links">詳細</a>
+          </div>
+        </section>
+
+        <section class="mobile-box">
+          <h2 class="side-heading">Contact</h2>
+          <ul class="bullet-list">
+            <li>
+              {siteConfig.contact.googleFormUrl ? (
+                <a
+                  href={siteConfig.contact.googleFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Googleフォーム
+                </a>
+              ) : (
+                <span class="muted">Googleフォーム（準備中）</span>
+              )}
+            </li>
+            {siteConfig.contact.email && (
+              <li>
+                <a href={`mailto:${siteConfig.contact.email}`}>
+                  {siteConfig.contact.email}
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <div class="mobile-policy">
+          <a href="/privacy">プライバシーポリシー</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html {
+    background: #FFDE9B;
+  }
+  body {
+    margin: 0;
+    color: #000000;
+    background: #FFDE9B;
+    font-family: "Yu Gothic", "YuGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0;
+    display: block;
+  }
+</style>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #FFDE9B;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+  }
+  .header-inner {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0.9rem 1.5rem;
+  }
+  .brand {
+    margin: 0;
+    line-height: 1.2;
+  }
+  .site-title {
+    color: #A50021;
+    font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "游明朝", serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .mobile-cat-nav {
+    display: none;
+  }
+
+  .page-wrap {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13.5rem;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .main-col {
+    min-width: 0;
+  }
+
+  .pc-sidebar {
+    position: sticky;
+    top: 4.9rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    padding-left: 1.25rem;
+    border-left: 1px solid rgba(0, 0, 0, 0.16);
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .side-block {
+    margin-bottom: 1.4rem;
+  }
+  .profile-box {
+    padding: 0.75rem 0.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .side-heading {
+    margin: 0 0 0.45rem;
+    color: #A50021;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .side-text {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+  .cat-list,
+  .bullet-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .bullet-list li::before {
+    content: "・";
+    color: #A50021;
+  }
+  .cat-list a:hover,
+  .cat-list a.active,
+  .bullet-list a:hover {
+    color: #A50021;
+    font-weight: 700;
+  }
+  .count {
+    font-size: 0.78rem;
+    opacity: 0.75;
+  }
+  .more-row {
+    margin-top: 0.4rem;
+    text-align: right;
+  }
+  .more-link {
+    font-size: 0.8rem;
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.5);
+  }
+  .more-link:hover {
+    border-bottom-color: #A50021;
+  }
+  .muted {
+    font-size: 0.82rem;
+    opacity: 0.7;
+  }
+  .side-policy {
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.16);
+    font-size: 0.78rem;
+  }
+  .side-policy a:hover,
+  .mobile-policy a:hover {
+    color: #A50021;
+    text-decoration: underline;
+  }
+
+  .mobile-footer {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .header-inner {
+      padding: 0.7rem 1rem 0.45rem;
+    }
+    .site-title {
+      font-size: 1.4rem;
+    }
+    .mobile-cat-nav {
+      display: block;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .mobile-cat-scroll {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0.5rem 1rem 0.65rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(165, 0, 33, 0.45) transparent;
+    }
+    .cat-pill {
+      display: inline-block;
+      flex: 0 0 auto;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.82rem;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      color: #000000;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .cat-pill.active {
+      border-color: #A50021;
+      background: #A50021;
+      color: #FFDE9B;
+      font-weight: 700;
+    }
+    .page-wrap {
+      grid-template-columns: 1fr;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .pc-sidebar {
+      display: none;
+    }
+    .mobile-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.22);
+    }
+    .mobile-box {
+      padding: 0.85rem 1rem;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .mobile-policy {
+      padding-top: 0.5rem;
+      font-size: 0.82rem;
+    }
+  }
+</style>
