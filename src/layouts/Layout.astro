@@ -78,7 +78,7 @@ const isAllActive = activeCategory === 'all';
           </ul>
         </section>
 
-        <section class="side-block">
+        <section class="side-block side-box">
           <h2 class="side-heading">Profile</h2>
           <p class="side-text">{siteConfig.profile.summary}</p>
           <div class="more-row">
@@ -86,7 +86,7 @@ const isAllActive = activeCategory === 'all';
           </div>
         </section>
 
-        <section class="side-block">
+        <section class="side-block side-box">
           <h2 class="side-heading">Link</h2>
           <p class="side-text">{siteConfig.links.summary}</p>
           {siteConfig.links.items.length > 0 && (
@@ -106,30 +106,12 @@ const isAllActive = activeCategory === 'all';
           )}
         </section>
 
-        <section class="side-block">
+        <section class="side-block side-box">
           <h2 class="side-heading">Contact</h2>
-          <ul class="bullet-list">
-            <li>
-              {siteConfig.contact.googleFormUrl ? (
-                <a
-                  href={siteConfig.contact.googleFormUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Googleフォーム
-                </a>
-              ) : (
-                <span class="muted">Googleフォーム（準備中）</span>
-              )}
-            </li>
-            {siteConfig.contact.email && (
-              <li>
-                <a href={`mailto:${siteConfig.contact.email}`}>
-                  {siteConfig.contact.email}
-                </a>
-              </li>
-            )}
-          </ul>
+          <p class="side-text">{siteConfig.contact.summary}</p>
+          <div class="more-row">
+            <a class="more-link" href="/contact">詳細</a>
+          </div>
         </section>
 
         <div class="side-policy">
@@ -150,45 +132,29 @@ const isAllActive = activeCategory === 'all';
         <section class="mobile-box">
           <h2 class="side-heading">Link</h2>
           <p class="side-text">{siteConfig.links.summary}</p>
-          <ul class="bullet-list">
-            {siteConfig.links.items.map((item) => (
-              <li>
-                <a
-                  href={item.url}
-                  target={item.url.startsWith('http') ? '_blank' : undefined}
-                  rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {siteConfig.links.items.length > 0 && (
+            <ul class="bullet-list">
+              {siteConfig.links.items.map((item) => (
+                <li>
+                  <a
+                    href={item.url}
+                    target={item.url.startsWith('http') ? '_blank' : undefined}
+                    rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section class="mobile-box">
           <h2 class="side-heading">Contact</h2>
-          <ul class="bullet-list">
-            <li>
-              {siteConfig.contact.googleFormUrl ? (
-                <a
-                  href={siteConfig.contact.googleFormUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Googleフォーム
-                </a>
-              ) : (
-                <span class="muted">Googleフォーム（準備中）</span>
-              )}
-            </li>
-            {siteConfig.contact.email && (
-              <li>
-                <a href={`mailto:${siteConfig.contact.email}`}>
-                  {siteConfig.contact.email}
-                </a>
-              </li>
-            )}
-          </ul>
+          <p class="side-text">{siteConfig.contact.summary}</p>
+          <div class="more-row">
+            <a class="more-link" href="/contact">詳細</a>
+          </div>
         </section>
 
         <div class="mobile-policy">
@@ -243,7 +209,7 @@ const isAllActive = activeCategory === 'all';
     margin: 0;
     line-height: 1.2;
   }
-.site-title {
+  .site-title {
     display: inline-block;
     color: #A50021;
     font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "游明朝", serif;
@@ -284,6 +250,12 @@ const isAllActive = activeCategory === 'all';
   .side-block {
     margin-bottom: 1.4rem;
   }
+  .side-box {
+    margin-bottom: 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.2);
+  }
   .side-heading {
     margin: 0 0 0.45rem;
     color: #A50021;
@@ -295,6 +267,9 @@ const isAllActive = activeCategory === 'all';
     margin: 0;
     font-size: 0.82rem;
     line-height: 1.65;
+  }
+  .side-text + .bullet-list {
+    margin-top: 0.45rem;
   }
   .cat-list,
   .bullet-list {
