@@ -18,7 +18,8 @@ export const siteConfig = {
   },
 
   contact: {
-    googleFormUrl: '', // GoogleフォームのURLができたらここに貼る
+    summary: '感想や質問したいことなど、お気軽にご連絡ください。',
+    googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScOG_GsPhs-Gt1mQo9seaFysxkv5s6AqYQlPIYp8cDvJeJztw/viewform?embedded=true', 
     email: '', // 公開用メールアドレスを載せる場合はここに記入（空欄なら非表示）
   },
 };
