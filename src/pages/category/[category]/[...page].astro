@@ -1,0 +1,93 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getAllBlogs, type MicroCmsBlog } from '../../../lib/microcms';
+import { siteConfig } from '../../../siteConfig';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllBlogs();
+  const grouped = new Map<string, { name: string; posts: MicroCmsBlog[] }>();
+
+  for (const post of allPosts) {
+    if (!post.category?.id) continue;
+    const existing = grouped.get(post.category.id);
+    if (existing) {
+      existing.posts.push(post);
+    } else {
+      grouped.set(post.category.id, {
+        name: post.category.name,
+        posts: [post],
+      });
+    }
+  }
+
+  const pageSize = siteConfig.postsPerPage;
+  const paths = [];
+
+  for (const [categoryId, { name, posts }] of grouped.entries()) {
+    const lastPage = Math.max(1, Math.ceil(posts.length / pageSize));
+    for (let index = 0; index < lastPage; index++) {
+      const pageNum = index + 1;
+      const start = index * pageSize;
+      paths.push({
+        params: {
+          category: categoryId,
+          page: pageNum === 1 ? undefined : String(pageNum),
+        },
+        props: {
+          categoryId,
+          categoryName: name,
+          totalInCategory: posts.length,
+          posts: posts.slice(start, start + pageSize),
+          currentPage: pageNum,
+          lastPage,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  categoryId: string;
+  categoryName: string;
+  totalInCategory: number;
+  posts: MicroCmsBlog[];
+  currentPage: number;
+  lastPage: number;
+}
+
+const { categoryId, categoryName, totalInCategory, posts, currentPage, lastPage } = Astro.props;
+---
+<Layout
+  title={currentPage > 1 ? `${categoryName} (${currentPage})` : categoryName}
+  activeCategory={categoryId}
+>
+  <div class="cat-heading">
+    <h2>{categoryName} <span class="cat-count">({totalInCategory})</span></h2>
+  </div>
+  <div class="post-list">
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+  <Pagination
+    currentPage={currentPage}
+    lastPage={lastPage}
+    basePath={`/category/${encodeURIComponent(categoryId)}`}
+  />
+</Layout>
+
+<style>
+  .cat-heading h2 {
+    margin: 0 0 1rem;
+    color: #A50021;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+  }
+  .cat-count {
+    font-size: 0.9rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+</style>
