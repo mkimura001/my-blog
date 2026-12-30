@@ -1,0 +1,162 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { siteConfig } from '../siteConfig';
+
+// 通常の viewform URL が入っていても自動で埋め込み用 (?embedded=true) に整える
+const rawFormUrl = siteConfig.contact.googleFormUrl?.trim() || '';
+
+let embedFormUrl = '';
+let directFormUrl = '';
+
+if (rawFormUrl) {
+  try {
+    const embedUrl = new URL(rawFormUrl);
+    embedUrl.searchParams.set('embedded', 'true');
+    embedFormUrl = embedUrl.toString();
+
+    const directUrl = new URL(rawFormUrl);
+    directUrl.searchParams.delete('embedded');
+    directFormUrl = directUrl.toString();
+  } catch {
+    embedFormUrl = rawFormUrl;
+    directFormUrl = rawFormUrl;
+  }
+}
+---
+
+<Layout title="Contact">
+  <article class="contact-page">
+    <header class="contact-header">
+      <h1 class="page-title">Contact</h1>
+      <p class="page-lead">
+        {siteConfig.contact.summary}
+        返信をご希望の場合は、メールアドレスをご記入のうえ送信してください。
+      </p>
+    </header>
+
+    {embedFormUrl ? (
+      <>
+        <div class="form-wrap">
+          <iframe
+            src={embedFormUrl}
+            title="お問い合わせフォーム"
+            loading="lazy"
+          >
+            読み込んでいます…
+          </iframe>
+        </div>
+
+        <p class="form-note">
+          フォームが正しく表示されない場合は、
+          <a href={directFormUrl} target="_blank" rel="noopener noreferrer">
+            Googleフォームを別タブで開く
+          </a>
+          からお送りください。
+        </p>
+      </>
+    ) : (
+      <p class="empty-message">お問い合わせフォームは現在準備中です。</p>
+    )}
+
+    {siteConfig.contact.email && (
+      <p class="contact-sub">
+        メールでのご連絡：
+        <a href={`mailto:${siteConfig.contact.email}`}>
+          {siteConfig.contact.email}
+        </a>
+      </p>
+    )}
+
+    <p class="policy-note">
+      ご入力いただいた情報の取り扱いについては、
+      <a href="/privacy">プライバシーポリシー</a>
+      をご確認ください。
+    </p>
+
+    <nav class="back-nav">
+      <a class="back-link" href="/">← 記事一覧へ戻る</a>
+    </nav>
+  </article>
+</Layout>
+
+<style>
+  .contact-page {
+    padding-top: 0.2rem;
+  }
+
+  .contact-header {
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .page-title {
+    margin: 0;
+    color: #A50021;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .page-lead {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .form-wrap {
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+  }
+
+  .form-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 760px;
+    border: 0;
+  }
+
+  .form-note,
+  .contact-sub,
+  .policy-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    opacity: 0.85;
+  }
+
+  .contact-page a {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+
+  .contact-page a:hover {
+    border-bottom-color: #A50021;
+  }
+
+  .empty-message {
+    font-size: 0.92rem;
+    opacity: 0.78;
+  }
+
+  .back-nav {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .back-link {
+    font-size: 0.86rem;
+    font-weight: 700;
+    border-bottom: none;
+  }
+
+  @media (max-width: 600px) {
+    .page-title {
+      font-size: 1.32rem;
+    }
+    .form-wrap iframe {
+      height: 820px;
+    }
+  }
+</style>
