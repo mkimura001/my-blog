@@ -1,5 +1,5 @@
 ---
-import { getAllBlogs, getCategorySummaries } from '../lib/microcms';
+import { getAllBlogs, getCategorySummaries, getProfile } from '../lib/microcms';
 import { siteConfig } from '../siteConfig';
 
 interface Props {
@@ -10,9 +10,15 @@ interface Props {
 const { title, activeCategory = null } = Astro.props;
 const pageTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.title;
 
-const allPosts = await getAllBlogs();
+const [allPosts, profile] = await Promise.all([
+  getAllBlogs(),
+  getProfile(),
+]);
 const categories = getCategorySummaries(allPosts);
 const isAllActive = activeCategory === 'all';
+
+// microCMSに値があれば優先し、空欄や未取得時はsiteConfig.tsの文言を使う
+const profileSummary = profile?.summary?.trim() || siteConfig.profile.summary;
 ---
 <!doctype html>
 <html lang="ja">
@@ -80,7 +86,7 @@ const isAllActive = activeCategory === 'all';
 
         <section class="side-block">
           <h2 class="side-heading">Profile</h2>
-          <p class="side-text">{siteConfig.profile.summary}</p>
+          <p class="side-text">{profileSummary}</p>
           <div class="more-row">
             <a class="more-link" href="/profile">詳細</a>
           </div>
@@ -123,7 +129,7 @@ const isAllActive = activeCategory === 'all';
       <footer class="mobile-footer">
         <section class="mobile-box">
           <h2 class="side-heading">Profile</h2>
-          <p class="side-text">{siteConfig.profile.summary}</p>
+          <p class="side-text">{profileSummary}</p>
           <div class="more-row">
             <a class="more-link" href="/profile">詳細</a>
           </div>
@@ -262,6 +268,7 @@ const isAllActive = activeCategory === 'all';
     margin: 0;
     font-size: 0.82rem;
     line-height: 1.65;
+    white-space: pre-line;
   }
   .side-text + .bullet-list {
     margin-top: 0.45rem;
