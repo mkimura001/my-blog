@@ -11,11 +11,9 @@ export const siteConfig = {
   },
 
   links: {
-    summary: '写真集や外部サイトへのリンクをまとめています。',
+    summary: '写真集や外部サイトへのリンクをまとめています（準備中）',
     items: [
-      { label: '写真集', url: '#' },
-      // 追加したい場合は下の行のコメントを外して書き換えてください
-      // { label: 'Instagram', url: 'https://instagram.com/...' },
+      // リンクがまだ無い場合は空のままにしておく
     ],
   },
 
