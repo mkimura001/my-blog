@@ -1,0 +1,154 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  getAllBlogs,
+  getDisplayDate,
+  formatJaDate,
+  optimizeMicroCmsUrl,
+  optimizeContentImages,
+  type MicroCmsBlog,
+} from '../../lib/microcms';
+
+export async function getStaticPaths() {
+  const posts = await getAllBlogs();
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: MicroCmsBlog;
+}
+
+const { post } = Astro.props;
+const date = getDisplayDate(post);
+const eyecatchUrl = post.eyecatch?.url
+  ? optimizeMicroCmsUrl(post.eyecatch.url, 1200, 82)
+  : null;
+---
+<Layout title={post.title} activeCategory={post.category?.id ?? null}>
+  <article class="single-post">
+    <header class="post-header">
+      <h1 class="post-title">{post.title}</h1>
+      <div class="post-meta">
+        <time datetime={date.toISOString()}>{formatJaDate(date)}</time>
+        {post.category?.id && (
+          <>
+            <span>·</span>
+            <a
+              class="post-cat"
+              href={`/category/${encodeURIComponent(post.category.id)}`}
+            >
+              {post.category.name}
+            </a>
+          </>
+        )}
+      </div>
+    </header>
+
+    {eyecatchUrl && (
+      <div class="eyecatch-wrap">
+        <img
+          src={eyecatchUrl}
+          alt=""
+          width={post.eyecatch?.width}
+          height={post.eyecatch?.height}
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    )}
+
+    <div class="post-body" set:html={optimizeContentImages(post.content)} />
+
+    <div class="back-row">
+      <a class="back-link" href="/">← 記事一覧にもどる</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .post-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  }
+  .post-title {
+    margin: 0 0 0.45rem;
+    color: #A50021;
+    font-size: clamp(1.45rem, 3.8vw, 2rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    opacity: 0.82;
+  }
+  .post-cat {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+  .eyecatch-wrap {
+    margin: 0 0 1.75rem;
+  }
+  .eyecatch-wrap img {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+  .post-body :global(p) {
+    margin: 0 0 1.25rem;
+  }
+  .post-body :global(h2) {
+    color: #A50021;
+    font-size: 1.35rem;
+    margin: 2.2rem 0 0.8rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.35);
+  }
+  .post-body :global(h3) {
+    color: #A50021;
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.65rem;
+  }
+  .post-body :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    margin: 1.25rem 0;
+  }
+  .post-body :global(figure) {
+    margin: 1.5rem 0;
+  }
+  .post-body :global(figcaption) {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    margin-top: 0.35rem;
+  }
+  .post-body :global(a) {
+    color: #A50021;
+    border-bottom: 1px solid rgba(165, 0, 33, 0.45);
+  }
+  .post-body :global(blockquote) {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 2px solid rgba(165, 0, 33, 0.45);
+  }
+  .back-row {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.18);
+  }
+  .back-link {
+    color: #A50021;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .back-link:hover {
+    text-decoration: underline;
+  }
+</style>
