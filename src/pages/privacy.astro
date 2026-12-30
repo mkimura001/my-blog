@@ -19,22 +19,7 @@ import { siteConfig } from '../siteConfig';
       当ブログに掲載している文章・写真・画像等の無断転載・複製・二次利用はご遠慮ください。引用される場合は、出典元（当ブログ名および該当ページのURL）を明記してください。
     </p>
     <p>
-      また、当ブログ内で掲載・引用している第三者の画像や著作物等の著作権・肖像権は、各権利所有者に帰属します。権利を侵害する意図は一切ございません。記事の内容や掲載画像等に問題がある場合は、大変お手数ですが各権利所有者ご本人様より直接、
-      {siteConfig.contact.email ? (
-        <a href={`mailto:${siteConfig.contact.email}`}>メール</a>
-      ) : null}
-      {siteConfig.contact.email && siteConfig.contact.googleFormUrl ? 'または' : null}
-      {siteConfig.contact.googleFormUrl ? (
-        <a
-          href={siteConfig.contact.googleFormUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          お問い合わせフォーム
-        </a>
-      ) : null}
-      {!siteConfig.contact.email && !siteConfig.contact.googleFormUrl ? 'お問い合わせ窓口' : null}
-      にてご連絡ください。内容を確認のうえ、速やかに対応いたします。
+      また、当ブログ内で掲載・引用している第三者の画像や著作物等の著作権・肖像権は、各権利所有者に帰属します。権利を侵害する意図は一切ございません。記事の内容や掲載画像等に問題がある場合は、大変お手数ですが各権利所有者ご本人様より直接、{siteConfig.contact.email && (<><a href={`mailto:${siteConfig.contact.email}`}>メール</a>または</>)}<a href="/contact">お問い合わせフォーム</a>にてご連絡ください。内容を確認のうえ、速やかに対応いたします。
     </p>
 
     <h2>免責事項</h2>
