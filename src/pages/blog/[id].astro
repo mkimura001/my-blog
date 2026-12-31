@@ -4,7 +4,6 @@ import {
   getAllBlogs,
   getDisplayDate,
   formatJaDate,
-  optimizeMicroCmsUrl,
   optimizeContentImages,
   type MicroCmsBlog,
 } from '../../lib/microcms';
@@ -23,9 +22,6 @@ interface Props {
 
 const { post } = Astro.props;
 const date = getDisplayDate(post);
-const eyecatchUrl = post.eyecatch?.url
-  ? optimizeMicroCmsUrl(post.eyecatch.url, 1200, 82)
-  : null;
 ---
 <Layout title={post.title} activeCategory={post.category?.id ?? null}>
   <article class="single-post">
@@ -46,19 +42,6 @@ const eyecatchUrl = post.eyecatch?.url
         )}
       </div>
     </header>
-
-    {eyecatchUrl && (
-      <div class="eyecatch-wrap">
-        <img
-          src={eyecatchUrl}
-          alt=""
-          width={post.eyecatch?.width}
-          height={post.eyecatch?.height}
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-    )}
 
     <div class="post-body" set:html={optimizeContentImages(post.content)} />
 
@@ -91,14 +74,6 @@ const eyecatchUrl = post.eyecatch?.url
   .post-cat {
     color: #A50021;
     border-bottom: 1px solid rgba(165, 0, 33, 0.45);
-  }
-  .eyecatch-wrap {
-    margin: 0 0 1.75rem;
-  }
-  .eyecatch-wrap img {
-    width: 100%;
-    height: auto;
-    border-radius: 0;
   }
   .post-body :global(p) {
     margin: 0 0 1.25rem;
